@@ -1,21 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-export const SIPFlowIllustration = () => (
-    <View style={styles.container}>
-        <Text style={styles.emoji}>📅 ➡️ 🏦 ➡️ 📈</Text>
+interface IllustrationProps {
+    size?: number;
+}
+
+export const SIPFlowIllustration = ({ size }: IllustrationProps) => (
+    <View style={[styles.container, size ? { width: size, height: size / 2 } : null]}>
+        <Text style={[styles.emoji, size ? { fontSize: size / 5 } : null]}>📅 ➡️ 🏦 ➡️ 📈</Text>
     </View>
 );
 
-export const SIPvsTradingIllustration = () => (
-    <View style={styles.container}>
-        <Text style={styles.emoji}>🧘‍♂️ vs 🎢</Text>
+export const SIPvsTradingIllustration = ({ size }: IllustrationProps) => (
+    <View style={[styles.container, size ? { width: size, height: size / 2 } : null]}>
+        <Text style={[styles.emoji, size ? { fontSize: size / 5 } : null]}>🧘‍♂️ vs 🎢</Text>
     </View>
 );
 
-export const MutualFundFlowIllustration = () => (
-    <View style={styles.container}>
-        <Text style={styles.emoji}>👥 ➡️ 📦 ➡️ 💹</Text>
+export const MutualFundFlowIllustration = ({ size }: IllustrationProps) => (
+    <View style={[styles.container, size ? { width: size, height: size / 2 } : null]}>
+        <Text style={[styles.emoji, size ? { fontSize: size / 5 } : null]}>👥 ➡️ 📦 ➡️ 💹</Text>
     </View>
 );
 

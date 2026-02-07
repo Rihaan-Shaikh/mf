@@ -1,13 +1,14 @@
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * FINLEARN - HOME SCREEN
+ * FINLEARN - HOME SCREEN (LEARN HUB)
  * ═══════════════════════════════════════════════════════════════════════════
  * 
  * The main entry point for FinLearn app.
- * Shows available learning modules and user progress.
+ * Shows all 20 premium learning lessons directly for easy access.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -18,7 +19,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import { Link, router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import {
   DesignColors,
   DesignSpacing,
@@ -27,152 +28,67 @@ import {
   WBLButton,
   WBLCard,
   WBLProgressBar,
-  WBLBadge,
+  WBLEntrance,
 } from '@/components/design-system';
 import { useDesignTheme } from '@/hooks/use-design-theme';
+import { LESSONS, CATEGORIES, Lesson } from '@/constants/lesson-data';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // ═══════════════════════════════════════════════════════════════════════════
-// MODULE DATA
+// LESSON CARD COMPONENT
 // ═══════════════════════════════════════════════════════════════════════════
 
-interface Module {
-  id: string;
-  title: string;
-  description: string;
-  icon: string;
-  progress: number;
-  lessons: number;
-  completedLessons: number;
-  isNew?: boolean;
-  isLocked?: boolean;
-  route: string;
-}
-
-const MODULES: Module[] = [
-  {
-    id: 'wealth-builder',
-    title: 'Wealth Builder Lab',
-    description: 'Learn how SIP & Mutual Funds help your money grow patiently over time.',
-    icon: '🌱',
-    progress: 0,
-    lessons: 8,
-    completedLessons: 0,
-    isNew: true,
-    route: '/explore',
-  },
-  {
-    id: 'budgeting-basics',
-    title: 'Budgeting Basics',
-    description: 'Master the art of managing your money and tracking expenses.',
-    icon: '💰',
-    progress: 100,
-    lessons: 5,
-    completedLessons: 5,
-    route: '/module-entry',
-  },
-  {
-    id: 'credit-score',
-    title: 'Credit Score 101',
-    description: 'Understand how credit works and how to build a good score.',
-    icon: '📊',
-    progress: 60,
-    lessons: 6,
-    completedLessons: 4,
-    route: '/module-entry',
-  },
-  {
-    id: 'emergency-fund',
-    title: 'Emergency Fund',
-    description: 'Learn why and how to build your financial safety net.',
-    icon: '🛡️',
-    progress: 0,
-    lessons: 4,
-    completedLessons: 0,
-    isLocked: true,
-    route: '/module-entry',
-  },
-];
-
-// ═══════════════════════════════════════════════════════════════════════════
-// MODULE CARD COMPONENT
-// ═══════════════════════════════════════════════════════════════════════════
-
-interface ModuleCardProps {
-  module: Module;
+interface LessonCardProps {
+  lesson: Lesson;
   onPress: () => void;
+  index: number;
 }
 
-const ModuleCard: React.FC<ModuleCardProps> = ({ module, onPress }) => {
+const LessonCard: React.FC<LessonCardProps> = ({ lesson, onPress, index }) => {
   const { colors, isDark } = useDesignTheme();
   const styles = createStyles(colors, isDark);
-  const isCompleted = module.progress === 100;
-  const isLocked = module.isLocked;
 
   return (
-    <TouchableOpacity
-      style={[styles.moduleCard, isLocked && styles.moduleCardLocked]}
-      onPress={onPress}
-      disabled={isLocked}
-      activeOpacity={0.8}
-    >
-      {/* Icon Section */}
-      <View style={styles.moduleIconContainer}>
-        <Text style={styles.moduleIcon}>{module.icon}</Text>
-        {module.isNew && (
-          <View style={styles.newBadge}>
-            <Text style={styles.newBadgeText}>NEW</Text>
-          </View>
-        )}
-        {isCompleted && (
-          <View style={styles.completedBadge}>
-            <Text style={styles.completedBadgeText}>✓</Text>
-          </View>
-        )}
-        {isLocked && (
-          <View style={styles.lockedOverlay}>
-            <Text style={styles.lockedIcon}>🔒</Text>
-          </View>
-        )}
-      </View>
+    <WBLEntrance delay={index * 20} direction="up">
+      <TouchableOpacity
+        style={styles.moduleCard}
+        onPress={onPress}
+        activeOpacity={0.8}
+      >
+        {/* Icon Section */}
+        <View style={styles.moduleIconContainer}>
+          <Text style={styles.moduleIcon}>{lesson.icon}</Text>
+        </View>
 
-      {/* Content Section */}
-      <View style={styles.moduleContent}>
-        <Text style={[styles.moduleTitle, isLocked && styles.moduleTitleLocked]}>
-          {module.title}
-        </Text>
-        <Text style={[styles.moduleDescription, isLocked && styles.moduleDescriptionLocked]} numberOfLines={2}>
-          {module.description}
-        </Text>
+        {/* Content Section */}
+        <View style={styles.moduleContent}>
+          <Text style={styles.moduleCategory}>{lesson.category}</Text>
+          <Text style={styles.moduleTitle}>
+            {lesson.title}
+          </Text>
+          <Text style={styles.moduleDescription} numberOfLines={2}>
+            {lesson.shortDesc}
+          </Text>
 
-        {/* Progress Section */}
-        {!isLocked && (
           <View style={styles.progressSection}>
             <WBLProgressBar
-              progress={module.progress}
-              variant={isCompleted ? 'success' : 'primary'}
+              progress={0}
+              variant="primary"
               size="small"
-              showLabel={false}
             />
             <Text style={styles.lessonsText}>
-              {module.completedLessons}/{module.lessons} lessons
+              {lesson.cards.length} cards in this lesson
             </Text>
           </View>
-        )}
+        </View>
 
-        {isLocked && (
-          <Text style={styles.lockedText}>Complete previous modules to unlock</Text>
-        )}
-      </View>
-
-      {/* Arrow */}
-      {!isLocked && (
+        {/* Arrow */}
         <View style={styles.moduleArrow}>
           <Text style={styles.arrowText}>→</Text>
         </View>
-      )}
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </WBLEntrance>
   );
 };
 
@@ -183,20 +99,24 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ module, onPress }) => {
 export default function HomeScreen() {
   const { colors, isDark } = useDesignTheme();
   const styles = createStyles(colors, isDark);
-  const handleModulePress = (module: Module) => {
-    if (!module.isLocked) {
-      router.push(module.route as any);
-    }
-  };
+  const router = useRouter();
 
-  // Calculate overall progress
-  const totalLessons = MODULES.reduce((sum, m) => sum + m.lessons, 0);
-  const completedLessons = MODULES.reduce((sum, m) => sum + m.completedLessons, 0);
-  const overallProgress = Math.round((completedLessons / totalLessons) * 100);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const filteredLessons = activeCategory === 'All'
+    ? LESSONS
+    : LESSONS.filter(l => l.category === activeCategory);
+
+  const handleLessonPress = (lessonId: string) => {
+    router.push({
+      pathname: '/learn-mode',
+      params: { lessonId }
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.neutral[50]} />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.primary[600]} />
 
       <ScrollView
         style={styles.scrollView}
@@ -207,93 +127,90 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <View>
-              <Text style={styles.greeting}>Hello there! 👋</Text>
-              <Text style={styles.headerTitle}>FinLearn</Text>
+              <Text style={styles.greeting}>Start Building Wealth! 👋</Text>
+              <Text style={styles.headerTitle}>Learning Center</Text>
             </View>
             <View style={styles.streakBadge}>
-              <Text style={styles.streakEmoji}>🔥</Text>
-              <Text style={styles.streakText}>5 days</Text>
+              <Text style={styles.streakEmoji}>✨</Text>
+              <Text style={styles.streakText}>Premium</Text>
             </View>
           </View>
 
-          {/* Overall Progress Card */}
           <View style={styles.progressCard}>
             <View style={styles.progressCardHeader}>
-              <Text style={styles.progressCardTitle}>Your Learning Journey</Text>
-              <Text style={styles.progressCardPercent}>{overallProgress}%</Text>
+              <Text style={styles.progressCardTitle}>Overall Wisdom Progress</Text>
+              <Text style={styles.progressCardPercent}>0%</Text>
             </View>
             <WBLProgressBar
-              progress={overallProgress}
+              progress={0}
               variant="primary"
               size="medium"
-              showLabel={false}
             />
             <Text style={styles.progressCardSubtext}>
-              {completedLessons} of {totalLessons} lessons completed
+              0 of {LESSONS.length} lessons mastered
             </Text>
           </View>
         </View>
 
-        {/* Quick Actions */}
-        <View style={styles.quickActions}>
-          <TouchableOpacity
-            style={styles.quickActionButton}
-            onPress={() => router.push('/module-entry' as any)}
-          >
-            <Text style={styles.quickActionIcon}>🎯</Text>
-            <Text style={styles.quickActionText}>Continue</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.quickActionButton}
-            onPress={() => router.push('/simulator' as any)}
-          >
-            <Text style={styles.quickActionIcon}>🎮</Text>
-            <Text style={styles.quickActionText}>Simulator</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.quickActionButton}
-            onPress={() => router.push('/insights' as any)}
-          >
-            <Text style={styles.quickActionIcon}>📊</Text>
-            <Text style={styles.quickActionText}>Insights</Text>
-          </TouchableOpacity>
+        {/* Categories (Moved to main view for quick access) */}
+        <View style={styles.categoryContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryScroll}>
+            {CATEGORIES.map(cat => (
+              <TouchableOpacity
+                key={cat}
+                onPress={() => setActiveCategory(cat)}
+                style={[
+                  styles.categoryChip,
+                  activeCategory === cat && styles.categoryChipActive
+                ]}
+              >
+                <Text style={[
+                  styles.categoryText,
+                  activeCategory === cat && styles.categoryTextActive
+                ]}>{cat}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
-        {/* Modules Section */}
+        {/* Lessons Section */}
         <View style={styles.modulesSection}>
-          <Text style={styles.sectionTitle}>Learning Modules</Text>
-          <Text style={styles.sectionSubtitle}>
-            Build your financial knowledge step by step
-          </Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{activeCategory} Lessons</Text>
+            <Text style={styles.lessonCount}>{filteredLessons.length} available</Text>
+          </View>
 
           <View style={styles.modulesList}>
-            {MODULES.map((module) => (
-              <ModuleCard
-                key={module.id}
-                module={module}
-                onPress={() => handleModulePress(module)}
+            {filteredLessons.map((lesson, index) => (
+              <LessonCard
+                key={lesson.id}
+                lesson={lesson}
+                index={index}
+                onPress={() => handleLessonPress(lesson.id)}
               />
             ))}
           </View>
         </View>
 
-        {/* Daily Tip */}
+        {/* Quick Action Simulator Banner */}
         <View style={styles.tipSection}>
-          <WBLCard variant="accent">
-            <View style={styles.tipContent}>
-              <Text style={styles.tipEmoji}>💡</Text>
-              <View style={styles.tipTextContainer}>
-                <Text style={styles.tipTitle}>Daily Tip</Text>
-                <Text style={styles.tipText}>
-                  Starting early is more important than starting big. Even ₹500/month can grow significantly over 20 years!
-                </Text>
+          <TouchableOpacity onPress={() => router.push('/simulator')}>
+            <WBLCard variant="accent">
+              <View style={styles.tipContent}>
+                <Text style={styles.tipEmoji}>🚀</Text>
+                <View style={styles.tipTextContainer}>
+                  <Text style={styles.tipTitle}>Practice What You Learn</Text>
+                  <Text style={styles.tipText}>
+                    Ready to grow your money? Try the Wealth Simulator and see your investments multiply!
+                  </Text>
+                </View>
               </View>
-            </View>
-          </WBLCard>
+            </WBLCard>
+          </TouchableOpacity>
         </View>
 
         {/* Bottom spacing */}
-        <View style={{ height: 100 }} />
+        <View style={{ height: 120 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -315,9 +232,6 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
     paddingBottom: DesignSpacing.massive,
   },
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // HEADER
-  // ─────────────────────────────────────────────────────────────────────────
   header: {
     backgroundColor: colors.primary[600],
     paddingHorizontal: DesignSpacing.screenPadding,
@@ -334,19 +248,19 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   greeting: {
     ...DesignTextStyles.bodyMedium,
-    color: !isDark ? colors.neutral[900] : 'rgba(255,255,255,0.8)',
+    color: 'rgba(255,255,255,0.9)',
     marginBottom: DesignSpacing.xs,
   },
   headerTitle: {
     fontSize: 32,
-    fontWeight: '700',
-    color: !isDark ? colors.neutral[900] : '#FFFFFF',
+    fontWeight: '800',
+    color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: !isDark ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: DesignSpacing.md,
     paddingVertical: DesignSpacing.sm,
     borderRadius: DesignRadius.round,
@@ -357,11 +271,11 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   streakText: {
     ...DesignTextStyles.labelSmall,
-    color: !isDark ? colors.neutral[900] : '#FFFFFF',
-    fontWeight: '600',
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   progressCard: {
-    backgroundColor: !isDark ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: DesignRadius.card,
     padding: DesignSpacing.lg,
   },
@@ -373,66 +287,67 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   progressCardTitle: {
     ...DesignTextStyles.labelMedium,
-    color: !isDark ? colors.neutral[800] : 'rgba(255,255,255,0.9)',
+    color: 'rgba(255,255,255,0.9)',
   },
   progressCardPercent: {
     fontSize: 20,
     fontWeight: '700',
-    color: !isDark ? colors.neutral[900] : '#FFFFFF',
+    color: '#FFFFFF',
   },
   progressCardSubtext: {
     ...DesignTextStyles.caption,
-    color: !isDark ? colors.neutral[700] : 'rgba(255,255,255,0.7)',
+    color: 'rgba(255,255,255,0.7)',
     marginTop: DesignSpacing.sm,
   },
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // QUICK ACTIONS
-  // ─────────────────────────────────────────────────────────────────────────
-  quickActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  categoryContainer: {
+    marginTop: DesignSpacing.md,
+    marginBottom: DesignSpacing.sm,
+  },
+  categoryScroll: {
     paddingHorizontal: DesignSpacing.screenPadding,
-    marginTop: -DesignSpacing.xl,
-    marginBottom: DesignSpacing.xl,
   },
-  quickActionButton: {
-    flex: 1,
-    backgroundColor: colors.neutral[0],
-    borderRadius: DesignRadius.card,
-    paddingVertical: DesignSpacing.lg,
-    alignItems: 'center',
-    marginHorizontal: DesignSpacing.xs,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+  categoryChip: {
+    paddingHorizontal: DesignSpacing.lg,
+    paddingVertical: DesignSpacing.sm,
+    backgroundColor: colors.neutral[100],
+    borderRadius: DesignRadius.round,
+    marginRight: DesignSpacing.sm,
+    borderWidth: 1,
+    borderColor: colors.neutral[200],
   },
-  quickActionIcon: {
-    fontSize: 24,
-    marginBottom: DesignSpacing.xs,
+  categoryChipActive: {
+    backgroundColor: colors.primary[600],
+    borderColor: colors.primary[600],
   },
-  quickActionText: {
-    ...DesignTextStyles.labelSmall,
+  categoryText: {
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.neutral[700],
   },
+  categoryTextActive: {
+    color: '#FFFFFF',
+  },
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // MODULES
-  // ─────────────────────────────────────────────────────────────────────────
   modulesSection: {
     paddingHorizontal: DesignSpacing.screenPadding,
+    marginTop: DesignSpacing.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: DesignSpacing.md,
   },
   sectionTitle: {
-    ...DesignTextStyles.headlineMedium,
+    ...DesignTextStyles.headlineSmall,
     color: colors.neutral[800],
-    marginBottom: DesignSpacing.xs,
+    fontWeight: '800',
   },
-  sectionSubtitle: {
-    ...DesignTextStyles.bodyMedium,
+  lessonCount: {
+    ...DesignTextStyles.caption,
     color: colors.neutral[500],
-    marginBottom: DesignSpacing.lg,
+    fontWeight: '600',
   },
   modulesList: {
     gap: DesignSpacing.md,
@@ -450,82 +365,40 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  moduleCardLocked: {
-    opacity: 0.6,
-    backgroundColor: colors.neutral[100],
-  },
   moduleIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : colors.primary[50],
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: colors.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: DesignSpacing.md,
-    position: 'relative',
   },
   moduleIcon: {
-    fontSize: 28,
-  },
-  newBadge: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    backgroundColor: colors.secondary[500],
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  newBadgeText: {
-    fontSize: 8,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  completedBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.secondary[500],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completedBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  lockedOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockedIcon: {
-    fontSize: 20,
+    fontSize: 32,
   },
   moduleContent: {
     flex: 1,
   },
+  moduleCategory: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.primary[600],
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 2,
+  },
   moduleTitle: {
     ...DesignTextStyles.titleMedium,
-    color: colors.neutral[800],
+    fontWeight: '800',
+    color: colors.neutral[900],
     marginBottom: 4,
-  },
-  moduleTitleLocked: {
-    color: colors.neutral[500],
   },
   moduleDescription: {
     ...DesignTextStyles.bodySmall,
     color: colors.neutral[600],
     marginBottom: DesignSpacing.sm,
-    lineHeight: 20,
-  },
-  moduleDescriptionLocked: {
-    color: colors.neutral[400],
+    lineHeight: 18,
   },
   progressSection: {
     marginTop: DesignSpacing.xs,
@@ -534,11 +407,8 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
     ...DesignTextStyles.caption,
     color: colors.neutral[500],
     marginTop: DesignSpacing.xs,
-  },
-  lockedText: {
-    ...DesignTextStyles.caption,
-    color: colors.neutral[400],
-    fontStyle: 'italic',
+    fontSize: 11,
+    fontWeight: '600',
   },
   moduleArrow: {
     justifyContent: 'center',
@@ -546,35 +416,35 @@ const createStyles = (colors: any, isDark: boolean) => StyleSheet.create({
   },
   arrowText: {
     fontSize: 20,
-    color: colors.neutral[400],
+    color: colors.neutral[300],
+    fontWeight: '800',
   },
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // TIP SECTION
-  // ─────────────────────────────────────────────────────────────────────────
   tipSection: {
     paddingHorizontal: DesignSpacing.screenPadding,
     marginTop: DesignSpacing.xxl,
   },
   tipContent: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    padding: DesignSpacing.sm,
   },
   tipEmoji: {
-    fontSize: 24,
-    marginRight: DesignSpacing.md,
+    fontSize: 32,
+    marginRight: DesignSpacing.lg,
   },
   tipTextContainer: {
     flex: 1,
   },
   tipTitle: {
     ...DesignTextStyles.labelMedium,
-    color: colors.neutral[700],
-    marginBottom: DesignSpacing.xs,
+    color: colors.primary[800],
+    fontWeight: '800',
+    marginBottom: 2,
   },
   tipText: {
-    ...DesignTextStyles.bodyMedium,
-    color: colors.neutral[600],
-    lineHeight: 22,
+    ...DesignTextStyles.bodySmall,
+    color: colors.neutral[700],
+    lineHeight: 18,
   },
 });
